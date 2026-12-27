@@ -3,7 +3,7 @@
 <meta name="robots" content="noindex"><meta name="theme-color" content="#3a0d17"><meta name="referrer" content="origin">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SK Sahabat II">
 <title>Dashboard SK Sahabat II</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ikon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ikon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 html,body{height:100%}body{margin:0;background:#22070d;color:#fbf0e6;font:17px/1.5 system-ui,sans-serif;overflow:hidden}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#22070d}
@@ -18,7 +18,7 @@ button{min-height:48px;padding:0 22px;border:1px solid #e0b978;border-radius:12p
 <script>
 /* Pautan Web app Apps Script. Kekal sama selagi kemas kini dibuat melalui Manage deployments > New version. */
 var PAUTAN = 'https://script.google.com/macros/s/AKfycbyaNAAg-xeO6ec_XLTeEUilk7RLxwhv_xDaZyYEMM7nkBS4MoiKJJV3kxsjOBIix_vAIA/exec';
-var KUNCI = ['sksii_sesi', 'sksii_latar', 'sksii_gerak'], bingkai = null, sedia = false, had, $ = function (i) { return document.getElementById(i); };
+var KUNCI = ['sksii_sesi', 'sksii_latar', 'sksii_gerak', 'sksii_awal'], bingkai = null, sedia = false, had, $ = function (i) { return document.getElementById(i); };
 function baca(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
 function simpan(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} }
 /* Hanya halaman di dalam bingkai dashboard ini boleh membaca atau menyimpan sesi. */
@@ -29,7 +29,7 @@ function dariBingkai(e) {
 addEventListener('message', function (e) {
   if (!e.data || !e.data.sksii || !dariBingkai(e)) return;
   if (e.data.sksii === 'sedia') { sedia = true; clearTimeout(had); simpan('bingkai', '1'); var d = {}; KUNCI.forEach(function (k) { d[k] = baca(k); }); e.source.postMessage({ sksii: 'ingatan', d: d }, e.origin); $('tirai').className = 'siap'; }
-  if (e.data.sksii === 'simpan' && KUNCI.indexOf(e.data.k) >= 0) simpan(e.data.k, String(e.data.v || '').slice(0, 200));
+  if (e.data.sksii === 'simpan' && KUNCI.indexOf(e.data.k) >= 0) simpan(e.data.k, e.data.k === 'sksii_awal' ? (String(e.data.v || '').length < 3e6 ? String(e.data.v || '') : '') : String(e.data.v || '').slice(0, 200));
 });
 function gagal(t) { $('bar').hidden = true; $('st').textContent = t; $('cuba').hidden = $('terus').hidden = false; }
 function mula() {
