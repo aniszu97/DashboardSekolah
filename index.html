@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#3a0d17">
+<title>Dashboard SK Sahabat II</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ikon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#22070d;color:#fbf0e6;font:17px/1.5 system-ui,sans-serif}
+main{width:min(460px,88vw);text-align:center;display:grid;gap:16px;justify-items:center}
+img{width:132px;border-radius:28px}h1{margin:0;font-size:25px;letter-spacing:.02em}p{margin:0;color:#dcbfb4}
+form{display:grid;gap:12px;width:100%}label{display:grid;gap:6px;text-align:left;font-weight:600}
+input{min-height:48px;padding:0 12px;border:1px solid #8d5a3f;background:#fffaf0;color:#33131a;font:inherit;width:100%;box-sizing:border-box}
+button{min-height:48px;padding:0 22px;border:1px solid #e0b978;background:#e0b978;color:#2a0a11;font:inherit;font-weight:700;cursor:pointer}
+button.b{background:none;color:#f4dcae}#ralat{color:#ffb3b3}[hidden]{display:none!important}
+</style></head><body><main>
+<img src="ikon-192.png" alt="Logo SK Sahabat II"><h1>DASHBOARD SK SAHABAT II</h1>
+<div id="buka" hidden style="display:grid;gap:16px;justify-items:center"><p id="st" role="status">Membuka dashboard</p><button id="go">Buka Dashboard</button><button class="b" id="tukar">Tukar Pautan</button></div>
+<form id="borang" hidden><label>Pautan Dashboard<input id="p" inputmode="url" autocomplete="off" placeholder="https://script.google.com/..."></label><p>Tampal pautan Web app daripada Apps Script. Langkah ini sekali sahaja bagi setiap tablet.</p><p id="ralat" role="alert"></p><button>Simpan Dan Buka</button></form>
+</main><script>
+/* Pilihan: letak pautan Web app di antara tanda petikan supaya guru tidak perlu menampalnya. */
+var PAUTAN = '';
+var SAH = /^https:\/\/script\.google\.com\/(a\/)?(macros\/)?([\w.-]+\/)?(macros\/)?s\/[\w-]+\/exec$/, $ = function (i) { return document.getElementById(i); }, t;
+function baca() { try { return localStorage.getItem('pautan') || ''; } catch (e) { return ''; } }
+function pergi() { location.replace(baca() || PAUTAN); }
+function borang() { clearTimeout(t); $('buka').hidden = true; $('borang').hidden = false; $('p').value = baca() || PAUTAN; }
+function mula() { var u = baca() || PAUTAN; if (!SAH.test(u)) return borang(); $('buka').hidden = false; if (!navigator.onLine) { $('st').textContent = 'Tiada sambungan Internet. Sambung dahulu, kemudian tekan Buka Dashboard.'; return; } t = setTimeout(pergi, 1500); }
+$('go').onclick = pergi; $('tukar').onclick = borang;
+$('borang').onsubmit = function (e) { e.preventDefault(); var u = $('p').value.trim().split(/[?#]/)[0]; if (!SAH.test(u)) { $('ralat').textContent = 'Pautan perlu bermula dengan https://script.google.com dan berakhir dengan /exec.'; return; } try { localStorage.setItem('pautan', u); } catch (x) {} location.replace(u); };
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+mula();
+</script></body></html>
