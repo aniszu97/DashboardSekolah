@@ -1,30 +1,44 @@
 <!DOCTYPE html>
-<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#3a0d17">
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#3a0d17"><meta name="referrer" content="origin">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SK Sahabat II">
 <title>Dashboard SK Sahabat II</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ikon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#22070d;color:#fbf0e6;font:17px/1.5 system-ui,sans-serif}
-main{width:min(460px,88vw);text-align:center;display:grid;gap:16px;justify-items:center}
-img{width:132px;border-radius:28px}h1{margin:0;font-size:25px;letter-spacing:.02em}p{margin:0;color:#dcbfb4}
-form{display:grid;gap:12px;width:100%}label{display:grid;gap:6px;text-align:left;font-weight:600}
-input{min-height:48px;padding:0 12px;border:1px solid #8d5a3f;background:#fffaf0;color:#33131a;font:inherit;width:100%;box-sizing:border-box}
-button{min-height:48px;padding:0 22px;border:1px solid #e0b978;background:#e0b978;color:#2a0a11;font:inherit;font-weight:700;cursor:pointer}
-button.b{background:none;color:#f4dcae}#ralat{color:#ffb3b3}[hidden]{display:none!important}
-</style></head><body><main>
-<img src="ikon-192.png" alt="Logo SK Sahabat II"><h1>DASHBOARD SK SAHABAT II</h1>
-<div id="buka" hidden style="display:grid;gap:16px;justify-items:center"><p id="st" role="status">Membuka dashboard</p><button id="go">Buka Dashboard</button><button class="b" id="tukar">Tukar Pautan</button></div>
-<form id="borang" hidden><label>Pautan Dashboard<input id="p" inputmode="url" autocomplete="off" placeholder="https://script.google.com/..."></label><p>Tampal pautan Web app daripada Apps Script. Langkah ini sekali sahaja bagi setiap tablet.</p><p id="ralat" role="alert"></p><button>Simpan Dan Buka</button></form>
-</main><script>
-/* Pilihan: letak pautan Web app di antara tanda petikan supaya guru tidak perlu menampalnya. */
-var PAUTAN = '';
-var SAH = /^https:\/\/script\.google\.com\/(a\/)?(macros\/)?([\w.-]+\/)?(macros\/)?s\/[\w-]+\/exec$/, $ = function (i) { return document.getElementById(i); }, t;
-function baca() { try { return localStorage.getItem('pautan') || ''; } catch (e) { return ''; } }
-function pergi() { location.replace(baca() || PAUTAN); }
-function borang() { clearTimeout(t); $('buka').hidden = true; $('borang').hidden = false; $('p').value = baca() || PAUTAN; }
-function mula() { var u = baca() || PAUTAN; if (!SAH.test(u)) return borang(); $('buka').hidden = false; if (!navigator.onLine) { $('st').textContent = 'Tiada sambungan Internet. Sambung dahulu, kemudian tekan Buka Dashboard.'; return; } t = setTimeout(pergi, 1500); }
-$('go').onclick = pergi; $('tukar').onclick = borang;
-$('borang').onsubmit = function (e) { e.preventDefault(); var u = $('p').value.trim().split(/[?#]/)[0]; if (!SAH.test(u)) { $('ralat').textContent = 'Pautan perlu bermula dengan https://script.google.com dan berakhir dengan /exec.'; return; } try { localStorage.setItem('pautan', u); } catch (x) {} location.replace(u); };
+html,body{height:100%}body{margin:0;background:#22070d;color:#fbf0e6;font:17px/1.5 system-ui,sans-serif;overflow:hidden}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#22070d}
+main{position:fixed;inset:0;z-index:2;background:#22070d;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;padding:24px;transition:opacity .4s}
+main.siap{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+img{width:132px;border-radius:28px}h1{margin:0;font-size:25px;letter-spacing:.02em}p{margin:0;color:#dcbfb4;max-width:420px}
+.bar{width:180px;height:5px;border-radius:9px;background:#4a1420;overflow:hidden}.bar::after{content:"";display:block;width:40%;height:100%;border-radius:9px;background:#e0b978;animation:g 1.3s ease-in-out infinite alternate}@keyframes g{to{transform:translateX(150%)}}
+button{min-height:48px;padding:0 22px;border:1px solid #e0b978;border-radius:12px;background:#e0b978;color:#2a0a11;font:inherit;font-weight:700;cursor:pointer}
+[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){.bar::after{animation:none;width:100%}}
+</style></head><body>
+<main id="tirai"><img src="ikon-192.png" alt="Logo SK Sahabat II"><h1>DASHBOARD SK SAHABAT II</h1><div class="bar" id="bar"></div><p id="st" role="status">Membuka dashboard</p><button id="cuba" hidden>Cuba Semula</button><button id="terus" hidden>Buka Terus Di Google</button></main>
+<script>
+/* Pautan Web app Apps Script. Kekal sama selagi kemas kini dibuat melalui Manage deployments > New version. */
+var PAUTAN = 'https://script.google.com/macros/s/AKfycbyaNAAg-xeO6ec_XLTeEUilk7RLxwhv_xDaZyYEMM7nkBS4MoiKJJV3kxsjOBIix_vAIA/exec';
+var KUNCI = ['sksii_sesi', 'sksii_latar', 'sksii_gerak'], bingkai = null, sedia = false, had, $ = function (i) { return document.getElementById(i); };
+function baca(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+function simpan(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} }
+/* Hanya halaman di dalam bingkai dashboard ini boleh membaca atau menyimpan sesi. */
+function dariBingkai(e) {
+  if (!bingkai || !/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)) return false;
+  try { for (var w = e.source, n = 0; w && w !== window && n < 6; n++) { if (w === bingkai.contentWindow) return true; if (w.parent === w) return false; w = w.parent; } } catch (x) {} return false;
+}
+addEventListener('message', function (e) {
+  if (!e.data || !e.data.sksii || !dariBingkai(e)) return;
+  if (e.data.sksii === 'sedia') { sedia = true; clearTimeout(had); simpan('bingkai', '1'); var d = {}; KUNCI.forEach(function (k) { d[k] = baca(k); }); e.source.postMessage({ sksii: 'ingatan', d: d }, e.origin); $('tirai').className = 'siap'; }
+  if (e.data.sksii === 'simpan' && KUNCI.indexOf(e.data.k) >= 0) simpan(e.data.k, String(e.data.v || '').slice(0, 200));
+});
+function gagal(t) { $('bar').hidden = true; $('st').textContent = t; $('cuba').hidden = $('terus').hidden = false; }
+function mula() {
+  $('bar').hidden = false; $('cuba').hidden = $('terus').hidden = true; $('st').textContent = 'Membuka dashboard'; clearTimeout(had);
+  if (!navigator.onLine) return gagal('Tiada sambungan Internet. Sambung dahulu, kemudian tekan Cuba Semula.');
+  if (bingkai) bingkai.remove(); bingkai = document.createElement('iframe'); bingkai.title = 'Dashboard SK Sahabat II'; bingkai.allow = 'web-share; clipboard-write; fullscreen'; bingkai.src = PAUTAN; document.body.appendChild(bingkai);
+  had = setTimeout(function () { if (!sedia) gagal(baca('bingkai') ? 'Sambungan perlahan. Tunggu sebentar atau cuba semula.' : 'Dashboard belum boleh dibuka di dalam aplikasi. Kemas kini Apps Script kepada versi baharu dan pilih akses "Anyone".'); }, baca('bingkai') ? 30000 : 15000);
+}
+$('cuba').onclick = mula; $('terus').onclick = function () { location.href = PAUTAN; };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 mula();
 </script></body></html>
